@@ -83,3 +83,9 @@ export interface ApplicationWithDetails extends Application {
   position_selections: ApplicationPositionSelection[];
   answers: Answer[];
 }
+
+export interface CreateTermInput {
+  code: string;
+  start_date: string;
+  end_date: string;
+}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -18,7 +19,11 @@ import {
   SelectValue,
 } from "@uwdsc/ui";
 import { formatTermCode } from "@uwdsc/common/utils";
-import { getStartableTerms, startRecruitingCycle, type StartableTerm } from "@/lib/api/recruiting";
+import {
+  getStartableTerms,
+  startRecruitingCycle,
+  type StartableTerm,
+} from "@/lib/api/recruiting";
 import { useRecruiting } from "@/contexts/RecruitingContext";
 
 interface StartCycleDialogProps {
@@ -45,7 +50,8 @@ export function StartCycleDialog({ open, onOpenChange }: StartCycleDialogProps) 
         setTargetTermId((current) => current || result[0]?.id || "");
       })
       .catch((err: unknown) => {
-        if (!cancelled) setLoadError(err instanceof Error ? err.message : "Failed to load terms");
+        if (!cancelled)
+          setLoadError(err instanceof Error ? err.message : "Failed to load terms");
       });
     return () => {
       cancelled = true;
@@ -83,8 +89,11 @@ export function StartCycleDialog({ open, onOpenChange }: StartCycleDialogProps) 
 
         {noTerms && (
           <p className="text-sm text-muted-foreground">
-            No upcoming term exists yet. Next term has to be added to the terms table before a
-            cycle can start.
+            No upcoming term exists yet. Create the next term from{" "}
+            <Link href="/exec-team" className="font-medium underline underline-offset-4">
+              Exec Team → Terms
+            </Link>{" "}
+            before starting a cycle.
           </p>
         )}
 

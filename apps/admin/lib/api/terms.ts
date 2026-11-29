@@ -6,6 +6,7 @@
  */
 
 import type { Term } from "@uwdsc/common/types";
+import type { CreateTermFormValues } from "@/lib/schemas/term";
 import { createApiError } from "./error";
 
 /**
@@ -22,4 +23,20 @@ export async function getAllTerms(): Promise<Term[]> {
   if (!response.ok) throw createApiError(data, response.status);
 
   return data;
+}
+
+/**
+ * Create a term. President only. Once it exists, a hiring cycle can target it.
+ *
+ * @throws Error if request fails, unauthorized, or the code/dates conflict (409)
+ */
+export async function createTerm(values: CreateTermFormValues): Promise<Term> {
+  const response = await fetch("/api/terms", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(values),
+  });
+  const data = await response.json();
+  if (!response.ok) throw createApiError(data, response.status);
+  return (data as { term: Term }).term;
 }

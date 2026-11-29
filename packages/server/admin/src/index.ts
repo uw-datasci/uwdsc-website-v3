@@ -1,6 +1,7 @@
 export * from "./modules/contact/contact.service";
 export * from "./modules/email/email.service";
 export * from "./modules/events/events.service";
+export * from "./modules/execTeam/execTeam.service";
 export * from "./modules/integration/discord.service";
 export * from "./modules/integration/github.service";
 export * from "./modules/integration/linkCheck.service";
@@ -22,3 +23,4 @@ export * from "./modules/recruiting/offers.service";
 export * from "./modules/recruiting/finalize.service";
 export * from "./modules/recruiting/overview.service";
 export * from "./modules/recruiting/tour.service";
+export * from "./modules/term/term.service";

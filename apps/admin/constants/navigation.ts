@@ -10,6 +10,7 @@ import {
   Library,
   Mail,
   ReceiptText,
+  ShieldCheck,
   UserPlus,
   Users,
 } from "lucide-react";
@@ -34,6 +35,7 @@ export const getAdminNavigation = (
       ],
     },
     ...(isAdmin(role) ? [{ name: "Recruiting", href: "/recruiting", icon: UserPlus }] : []),
+    ...(isPres(role) ? [{ name: "Exec Team", href: "/exec-team", icon: ShieldCheck }] : []),
     { name: "Events", href: "/events", icon: Calendar },
     { name: "Support", href: "/support", icon: LifeBuoy },
     ...(isAdmin(role) ? [{ name: "Campaigns", href: "/campaigns", icon: Mail }] : []),

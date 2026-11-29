@@ -10,6 +10,7 @@ export * from "./foundry";
 export * from "./raft";
 export * from "./recruiting";
 export * from "./profile";
+export * from "./execTeam";
 export * from "./terms";
 export * from "./subteams";
 export * from "./membershipSubmissions";

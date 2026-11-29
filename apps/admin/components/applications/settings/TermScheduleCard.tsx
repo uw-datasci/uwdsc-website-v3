@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { useForm, useWatch } from "react-hook-form";
+import { useForm, useWatch, type Control } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2 } from "lucide-react";
 import {
@@ -42,6 +42,8 @@ function fromTerm(term: Term): TermScheduleFormValues {
     application_release_date: term.application_release_date ?? "",
     application_soft_deadline: term.application_soft_deadline ?? "",
     application_hard_deadline: term.application_hard_deadline ?? "",
+    returning_exec_release_date: term.returning_exec_release_date ?? "",
+    returning_exec_deadline: term.returning_exec_deadline ?? "",
   };
 }
 
@@ -59,6 +61,39 @@ function formatGraceDuration(minutes: number): string {
   const hours = Math.trunc(minutes / 60);
   const remainder = Math.abs(minutes % 60);
   return remainder === 0 ? `${hours}h` : `${hours}h ${remainder}m`;
+}
+
+interface ScheduleDateFieldProps {
+  readonly control: Control<TermScheduleFormValues>;
+  readonly name: keyof TermScheduleFormValues;
+  readonly label: string;
+  readonly onPicked?: (iso: string) => void;
+}
+
+function ScheduleDateField({ control, name, label, onPicked }: ScheduleDateFieldProps) {
+  return (
+    <FormField
+      control={control}
+      name={name}
+      render={({ field }) => (
+        <FormItem>
+          <FormLabel>{label}</FormLabel>
+          <FormControl>
+            <DateTimePicker
+              value={field.value ? utcIsoToPickerValue(field.value) : ""}
+              onChange={(value) => {
+                const iso = value ? pickerValueToUtcIso(value) : "";
+                field.onChange(iso);
+                onPicked?.(iso);
+              }}
+              placeholder="MM/DD/YYYY HH:MM"
+            />
+          </FormControl>
+          <FormMessage />
+        </FormItem>
+      )}
+    />
+  );
 }
 
 export function TermScheduleCard({ term, saving, onSave }: TermScheduleCardProps) {
@@ -120,9 +155,9 @@ export function TermScheduleCard({ term, saving, onSave }: TermScheduleCardProps
       <CardHeader className="pb-3">
         <CardTitle className="text-base">Deadlines</CardTitle>
         <CardDescription>
-          The soft deadline is shown to applicants and the hard deadline is the real cutoff. The
-          apply page and every application API stop accepting requests once it passes.
-          Backdating the hard deadline closes the cycle immediately.
+          For the application portal, the soft deadline is shown to applicants and the hard
+          deadline is the real cutoff. The apply page and every application API stop accepting
+          requests once it passes. Backdating a deadline closes that window immediately.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -131,83 +166,59 @@ export function TermScheduleCard({ term, saving, onSave }: TermScheduleCardProps
             <p className="text-sm text-muted-foreground">
               All times are in {EVENT_TIMEZONE_LABEL}.
             </p>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-              <FormField
-                control={form.control}
-                name="application_release_date"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Release date</FormLabel>
-                    <FormControl>
-                      <DateTimePicker
-                        value={field.value ? utcIsoToPickerValue(field.value) : ""}
-                        onChange={(value) =>
-                          field.onChange(value ? pickerValueToUtcIso(value) : "")
-                        }
-                        placeholder="MM/DD/YYYY HH:MM"
-                      />
-                    </FormControl>
-                    {/* Fixed-height slot so an error in one column doesn't grow that
-                        grid row while the other two stay put. */}
-                    <div className="min-h-5">
-                      <FormMessage />
-                    </div>
-                  </FormItem>
+            <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
+              <section className="space-y-4">
+                <div>
+                  <h3 className="text-sm font-semibold">Application portal</h3>
+                  <p className="text-sm text-muted-foreground">
+                    The external application on the public site.
+                  </p>
+                </div>
+                <ScheduleDateField
+                  control={form.control}
+                  name="application_release_date"
+                  label="Release date"
+                />
+                <ScheduleDateField
+                  control={form.control}
+                  name="application_soft_deadline"
+                  label="Soft deadline"
+                  onPicked={handleSoftDeadlineChange}
+                />
+                <ScheduleDateField
+                  control={form.control}
+                  name="application_hard_deadline"
+                  label="Hard deadline"
+                />
+                {graceMinutes !== null && (
+                  <p className="text-sm text-muted-foreground">
+                    {graceMinutes >= HARD_DEADLINE_GRACE_MINUTES
+                      ? `${formatGraceDuration(graceMinutes)} grace window between the soft and hard deadlines.`
+                      : `Must be at least ${HARD_DEADLINE_GRACE_MINUTES} minutes — currently ${formatGraceDuration(graceMinutes)} — to set the hard deadline.`}
+                  </p>
                 )}
-              />
-              <FormField
-                control={form.control}
-                name="application_soft_deadline"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Soft deadline</FormLabel>
-                    <FormControl>
-                      <DateTimePicker
-                        value={field.value ? utcIsoToPickerValue(field.value) : ""}
-                        onChange={(value) => {
-                          const iso = value ? pickerValueToUtcIso(value) : "";
-                          field.onChange(iso);
-                          handleSoftDeadlineChange(iso);
-                        }}
-                        placeholder="MM/DD/YYYY HH:MM"
-                      />
-                    </FormControl>
-                    <div className="min-h-5">
-                      <FormMessage />
-                    </div>
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="application_hard_deadline"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Hard deadline</FormLabel>
-                    <FormControl>
-                      <DateTimePicker
-                        value={field.value ? utcIsoToPickerValue(field.value) : ""}
-                        onChange={(value) =>
-                          field.onChange(value ? pickerValueToUtcIso(value) : "")
-                        }
-                        placeholder="MM/DD/YYYY HH:MM"
-                      />
-                    </FormControl>
-                    <div className="min-h-5">
-                      <FormMessage />
-                    </div>
-                  </FormItem>
-                )}
-              />
-            </div>
+              </section>
 
-            {graceMinutes !== null && (
-              <p className="text-sm text-muted-foreground">
-                {graceMinutes >= HARD_DEADLINE_GRACE_MINUTES
-                  ? `${formatGraceDuration(graceMinutes)} grace window between the soft and hard deadlines.`
-                  : `Must be at least ${HARD_DEADLINE_GRACE_MINUTES} minutes — currently ${formatGraceDuration(graceMinutes)} — to set the hard deadline.`}
-              </p>
-            )}
+              <section className="space-y-4">
+                <div>
+                  <h3 className="text-sm font-semibold">Returning exec form</h3>
+                  <p className="text-sm text-muted-foreground">
+                    Current execs can submit the returning form between these dates. Leave both
+                    blank to keep it closed.
+                  </p>
+                </div>
+                <ScheduleDateField
+                  control={form.control}
+                  name="returning_exec_release_date"
+                  label="Release date"
+                />
+                <ScheduleDateField
+                  control={form.control}
+                  name="returning_exec_deadline"
+                  label="Due date"
+                />
+              </section>
+            </div>
 
             <div>
               <Button

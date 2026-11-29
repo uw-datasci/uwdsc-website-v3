@@ -52,10 +52,31 @@ export function TermScheduleEmpty() {
       <CardHeader>
         <CardTitle className="text-base">No active term</CardTitle>
         <CardDescription>
-          A term is only active between its start and end dates. Create or activate a term
-          before setting application deadlines.
+          A term is only active between its start and end dates. Create one in the Terms card
+          above, or refresh the active term if one should already have started.
         </CardDescription>
       </CardHeader>
+    </Card>
+  );
+}
+
+interface TermsErrorProps {
+  readonly message: string;
+  readonly onRetry: () => void;
+}
+
+export function TermsError({ message, onRetry }: TermsErrorProps) {
+  return (
+    <Card className="border-destructive/30">
+      <CardHeader>
+        <CardTitle>Could not load terms</CardTitle>
+        <CardDescription>{message}</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <Button type="button" variant="outline" onClick={onRetry}>
+          Retry
+        </Button>
+      </CardContent>
     </Card>
   );
 }

@@ -3,12 +3,6 @@ export interface CampaignEmailProps {
   body: string;
 }
 
-export interface ExecWelcomeEmailProps {
-  termLabel: string;
-  when2MeetLink: string;
-  discordLink: string;
-}
-
 export interface HiringDecisionEmailProps {
   type: "offer" | "rejection";
   applicantName: string;

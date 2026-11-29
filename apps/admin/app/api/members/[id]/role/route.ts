@@ -12,7 +12,7 @@ interface Params extends WithAuthContext {
  * PATCH /api/members/[id]/role
  * Update a member's role and subteam. President-only.
  */
-export const PATCH = withPresAccess<Params>(async (request, { params }) => {
+export const PATCH = withPresAccess<Params>(async (request, { params }, user) => {
   const body = await request.json();
   const { id } = await params;
   const validationResult = updateMemberRoleSchema.safeParse(body);
@@ -27,7 +27,8 @@ export const PATCH = withPresAccess<Params>(async (request, { params }) => {
   const result = await profileService.updateMemberRole(
     id,
     validationResult.data.role,
-    validationResult.data.subteam_id
+    validationResult.data.subteam_id,
+    user.id
   );
 
   if (!result.success) return RaftResponse.badRequest(result.error, "Failed to update role");

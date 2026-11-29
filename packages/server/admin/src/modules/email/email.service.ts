@@ -4,8 +4,6 @@ import { Resend } from "resend";
 import { ApiError } from "@uwdsc/common/types";
 import {
   CampaignEmail,
-  ExecWelcomeEmail,
-  getExecWelcomeSubject,
   HiringDecisionEmail,
   getHiringDecisionSubject,
   MembershipReceipt,
@@ -225,34 +223,6 @@ class EmailService {
       await this.removeRecipientsFromSegment(unique);
       throw err;
     }
-  }
-
-  /**
-   * Welcome broadcast to finalized exec team.
-   * Returns null when there are no valid recipient addresses.
-   */
-  async sendNewExecWelcomeBroadcast(
-    recipientEmails: string[],
-    options: {
-      when2MeetLink: string;
-      termLabel: string;
-      discordLink: string;
-    }
-  ): Promise<MarketingSegmentBroadcastResult | null> {
-    const { when2MeetLink, termLabel, discordLink } = options;
-    const emailHtml = await render(
-      createElement(ExecWelcomeEmail, {
-        termLabel,
-        when2MeetLink,
-        discordLink,
-      })
-    );
-    return this.sendMarketingSegmentBroadcast({
-      subject: getExecWelcomeSubject(termLabel),
-      emailHtml,
-      recipientEmails,
-      onEmptyRecipients: "skip",
-    });
   }
 
   /**

@@ -74,7 +74,8 @@ export function EditMemberModal({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [subteams, setSubteams] = useState<SubteamOption[]>([]);
   const { user } = useAuth();
-  const canEditRole = isPres(user?.role);
+  // Presidents can change anyone's role except their own; another president has to.
+  const canEditRole = isPres(user?.role) && user?.id !== member?.id;
 
   const form = useForm<EditMemberFormValues>({
     resolver: zodResolver(editMemberFormSchema),

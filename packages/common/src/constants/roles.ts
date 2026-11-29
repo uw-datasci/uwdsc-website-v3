@@ -100,6 +100,22 @@ export function roleRequiresSubteam(role?: string | null): boolean {
   return Boolean(role) && !ROLES_WITHOUT_SUBTEAM.has(role as string);
 }
 
+/** Subteam whose positions carry the `pres` role. */
+export const PRESIDENTS_SUBTEAM_NAME = "Presidents";
+
+/**
+ * The access level an exec position grants. A position is the only thing a president
+ * configures for an exec; the role always follows from it: positions on the Presidents
+ * subteam are `pres`, VP positions are `admin`, and every other position is `exec`.
+ */
+export function roleForPosition(position: {
+  is_vp: boolean;
+  subteam_name: string | null;
+}): "exec" | "admin" | "pres" {
+  if (position.subteam_name === PRESIDENTS_SUBTEAM_NAME) return "pres";
+  return position.is_vp ? "admin" : "exec";
+}
+
 /**
  * The one admin-app route an `alum` user is permitted to visit.
  */

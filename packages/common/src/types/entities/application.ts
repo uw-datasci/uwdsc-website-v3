@@ -130,10 +130,22 @@ export interface ManagablePosition {
  * Payload for updating the active term's application schedule from
  * `/applications/settings`. The soft deadline is display-only (countdown,
  * due-date pill); the hard deadline gates the apply page and every
- * application API.
+ * application API. Null returning exec dates keep that form closed.
  */
 export interface TermScheduleInput {
   application_release_date: string;
   application_soft_deadline: string;
   application_hard_deadline: string;
+  returning_exec_release_date: string | null;
+  returning_exec_deadline: string | null;
+}
+
+/**
+ * Payload for creating a term from `/applications/settings`. Application and
+ * returning exec dates are set later from the schedule card once it's active.
+ */
+export interface CreateTermInput {
+  code: string;
+  start_date: string;
+  end_date: string;
 }

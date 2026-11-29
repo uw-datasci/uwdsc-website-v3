@@ -1,12 +1,9 @@
 import { BaseRepository } from "@uwdsc/db/base.repository";
-import type { Sql } from "@uwdsc/db/connection";
 import type {
   ApplicationReviewStatus,
   HiringApplicant,
   HiringPositionSelection,
-  UserRole,
 } from "@uwdsc/common/types";
-import type { AcceptedOfferRow } from "../../types/hiring";
 
 export class HiringRepository extends BaseRepository {
   async getHiringApplicants(): Promise<HiringApplicant[]> {
@@ -219,84 +216,5 @@ export class HiringRepository extends BaseRepository {
       RETURNING id
     `;
     return updated.length > 0;
-  }
-
-  async getAcceptedOfferSelections(): Promise<AcceptedOfferRow[]> {
-    return this.sql<AcceptedOfferRow[]>`
-      SELECT DISTINCT ON (a.profile_id)
-        a.profile_id,
-        a.full_name,
-        ep.name AS position_name,
-        ep.is_vp,
-        ep.subteam_id,
-        st.name AS subteam_name,
-        u.email
-      FROM hiring.application_position_selections aps
-      JOIN hiring.applications a ON aps.application_id = a.id
-      LEFT JOIN auth.users u ON u.id = a.profile_id
-      JOIN hiring.application_positions_available apa ON aps.position_id = apa.id
-      JOIN org.exec_positions ep ON apa.position_id = ep.id
-      LEFT JOIN org.subteams st ON st.id = ep.subteam_id
-      WHERE aps.status = 'Accepted Offer'
-      ORDER BY a.profile_id, aps.priority
-    `;
-  }
-
-  /**
-   * Promote the incoming team and demote everyone they replace, in one transaction.
-   *
-   * `role` and `subteam_id` are always written together: the
-   * `user_roles_subteam_matches_role` check constraint is evaluated per row per
-   * statement, so a promotion that set only the role would fail, and a demotion that
-   * left a stale subteam behind would too.
-   */
-  async finalizeRoles(
-    newTeamRoles: {
-      profileId: string;
-      role: UserRole;
-      subteamId: number | null;
-    }[]
-  ): Promise<{ demoted: number }> {
-    const profileIds = newTeamRoles.map((m) => m.profileId);
-
-    return this.sql.begin(async (txRaw) => {
-      const tx = txRaw as unknown as Sql;
-
-      // Promote new team members (every account already has a user_roles row)
-      for (const { profileId, role, subteamId } of newTeamRoles) {
-        await tx`
-          UPDATE user_roles
-          SET role = ${role},
-              subteam_id = ${subteamId}
-          WHERE id = ${profileId}
-        `;
-      }
-
-      // Demote everyone else who is currently exec, admin, or pres to alum (former exec).
-      let demoted = 0;
-      if (profileIds.length > 0) {
-        const result = await tx`
-          UPDATE user_roles
-          SET role = 'alum',
-              subteam_id = NULL
-          WHERE role IN ('exec', 'admin', 'pres')
-            AND id NOT IN ${tx(profileIds)}
-          RETURNING id
-        `;
-        demoted = result.length;
-      } else {
-        // No new team - demote everyone
-        const result = await tx`
-          UPDATE user_roles
-          SET role = 'alum',
-              subteam_id = NULL
-          WHERE role IN ('exec', 'admin', 'pres')
-          RETURNING id
-        `;
-        demoted = result.length;
-      }
-
-      return { demoted };
-    });
   }
 }

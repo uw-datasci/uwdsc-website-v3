@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import type { Term } from "@uwdsc/common/types";
-import { createTerm, getAllTerms, refreshActiveTerm } from "@/lib/api/terms";
+import { createTerm, getAllTerms } from "@/lib/api/terms";
 import type { CreateTermFormValues } from "@/lib/schemas/term";
 
 export type TermsLoadState =
@@ -11,15 +11,10 @@ export type TermsLoadState =
   | { status: "error"; message: string }
   | { status: "ready"; terms: Term[] };
 
-/**
- * Loads every term for the settings page and exposes create/refresh.
- * `onTermsChanged` runs after either write so dependents (the schedule card,
- * which reads the active term) can reload.
- */
-export function useTerms(onTermsChanged?: () => void) {
+/** Loads every term for the exec team page's Terms tab and exposes create. */
+export function useTerms() {
   const [loadState, setLoadState] = useState<TermsLoadState>({ status: "loading" });
   const [creating, setCreating] = useState(false);
-  const [refreshing, setRefreshing] = useState(false);
 
   const load = useCallback(async () => {
     setLoadState({ status: "loading" });
@@ -44,7 +39,6 @@ export function useTerms(onTermsChanged?: () => void) {
         const term = await createTerm(values);
         toast.success(`Created term ${term.code}`);
         await load();
-        onTermsChanged?.();
         return term;
       } catch (err: unknown) {
         const message = err instanceof Error ? err.message : "Something went wrong";
@@ -54,23 +48,8 @@ export function useTerms(onTermsChanged?: () => void) {
         setCreating(false);
       }
     },
-    [load, onTermsChanged]
+    [load]
   );
 
-  const refresh = useCallback(async () => {
-    setRefreshing(true);
-    try {
-      const active = await refreshActiveTerm();
-      toast.success(active ? `Active term is now ${active.code}` : "No term covers today");
-      await load();
-      onTermsChanged?.();
-    } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : "Something went wrong";
-      toast.error(message);
-    } finally {
-      setRefreshing(false);
-    }
-  }, [load, onTermsChanged]);
-
-  return { loadState, load, create, creating, refresh, refreshing };
+  return { loadState, load, create, creating };
 }

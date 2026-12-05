@@ -6,7 +6,7 @@ import { after } from "next/server";
  * scratch campaign segment, schedule removal once Resend has resolved delivery.
  *
  * Call this with `recipientEmails` from any `emailService` segment broadcast (e.g.
- * `sendCampaignEmail`) after a successful send from an admin route.
+ * `sendCampaignEmail`, `sendNewExecWelcomeBroadcast`) after a successful send from an admin route.
  */
 export function scheduleBroadcastCleanup(recipientEmails: string[]): void {
   if (recipientEmails.length === 0) return;

@@ -7,6 +7,7 @@ import {
   AlumniTab,
   CurrentTeamTab,
   ExecRoleDialog,
+  TermsTab,
   type ExecRolePerson,
 } from "@/components/exec-team";
 import { getExecTeamRoster } from "@/lib/api";
@@ -95,6 +96,7 @@ export default function ExecTeamPage() {
         <TabsList className="mb-3">
           <TabsTrigger value="current">Current team ({roster.team.length})</TabsTrigger>
           <TabsTrigger value="alumni">Alumni</TabsTrigger>
+          <TabsTrigger value="terms">Terms</TabsTrigger>
         </TabsList>
 
         <TabsContent value="current" className="flex flex-1 flex-col">
@@ -134,6 +136,10 @@ export default function ExecTeamPage() {
               })
             }
           />
+        </TabsContent>
+
+        <TabsContent value="terms" className="flex flex-1 flex-col">
+          <TermsTab />
         </TabsContent>
       </Tabs>
 

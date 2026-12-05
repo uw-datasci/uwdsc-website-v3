@@ -99,9 +99,13 @@ class ExecTeamService {
 
       const result = await this.repository.applyUpdates(resolved);
       if (!result.ok) {
-        throw result.reason === "no_president"
-          ? new ApiError("The team must keep at least one president.", 400)
-          : new ApiError("One or more people were not found.", 404);
+        if (result.reason === "no_president") {
+          throw new ApiError("The team must keep at least one president.", 400);
+        }
+        if (result.reason === "no_term") {
+          throw new ApiError("Create a term before changing the exec team.", 400);
+        }
+        throw new ApiError("One or more people were not found.", 404);
       }
     } catch (error) {
       if (error instanceof ApiError) throw error;

@@ -1,0 +1,18 @@
+# Feedback loop config for uwdsc-website-v3. Organizer feedback becomes issues labelled `feedback`, which
+# triage routes to Claude (`route:agent`) or a developer (`route:dev`). The workflows read this file
+# from `main`. What each field means: https://github.com/uw-datasci/nexus-workflows#feedback-loop
+app: uwdsc-website-v3
+strictness: strict
+# No staging deployment: every fix goes to main, and the bot files all feedback as Production.
+branches:
+  production: main
+  staging: main
+lead: patel-aaryan
+dev_team: web-platform
+# devs: per-area owners, left out until ownership is clear.
+agent:
+  enabled: true
+  max_files: 5
+  never_touch: [packages/server/db/src/migrations/**, packages/server/core/src/modules/auth/**, apps/*/app/api/auth/**, proxy.ts, vercel.json, .github/**, package.json, pnpm-lock.yaml, pnpm-workspace.yaml, turbo.json]
+project:
+  number: 24

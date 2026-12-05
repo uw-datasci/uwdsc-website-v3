@@ -1,0 +1,116 @@
+name: Feedback Loop
+
+# Hands GitHub events to the shared feedback workflows in nexus-workflows:
+# - triage:  an issue gets `feedback` → route:agent or route:dev, size, area, assignee
+# - fix:     route:agent → Claude opens a PR; a route flip or a failed CI Quality Gate on a
+#            feedback/* PR is handled here too
+# - claude:  `@claude` on a feedback PR → Claude pushes the requested change and replies
+# - notify:  replies to the issue's Discord card: preview ready, live, needs info
+# Config: .github/feedback.yml. Docs: https://github.com/uw-datasci/nexus-workflows#feedback-loop
+#
+# Issue, comment and workflow_run events only run this file from the default branch (main).
+# Review and deployment events run the PR branch's copy, and merges run the base branch's. There's
+# no staging branch here, so feedback branches are cut from main. Triage, fix and @claude share one
+# file so their agent runs share one queue.
+# The `if`s below only skip obviously unrelated events; each shared workflow checks again.
+
+on:
+  issues:
+    types: [labeled, unlabeled]
+  issue_comment:
+    types: [created]
+  pull_request_review_comment:
+    types: [created]
+  pull_request_review:
+    types: [submitted]
+  workflow_run:
+    workflows: ["CI Quality Gate"]
+    types: [completed]
+  deployment_status:
+  pull_request:
+    types: [closed]
+
+permissions: {}
+
+jobs:
+  triage:
+    name: Triage
+    # `retriage`: the bot adds it when an organizer answers or says a merged fix is still not right.
+    if: >-
+      github.event_name == 'issues' && github.event.action == 'labeled' &&
+      (github.event.label.name == 'feedback' || github.event.label.name == 'retriage')
+    permissions:
+      contents: read
+      issues: read
+    uses: uw-datasci/nexus-workflows/.github/workflows/feedback-triage.yml@v4
+    with:
+      infisical-project-slug: uwdsc-54e-y
+      allowed-bots: nexus-feedback[bot]
+    secrets:
+      INFISICAL_CLIENT_ID: ${{ secrets.INFISICAL_CLIENT_ID }}
+      INFISICAL_CLIENT_SECRET: ${{ secrets.INFISICAL_CLIENT_SECRET }}
+
+  fix:
+    name: Fix
+    if: >-
+      (github.event_name == 'issues' && startsWith(github.event.label.name, 'route:')) ||
+      (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'failure' &&
+        startsWith(github.event.workflow_run.head_branch, 'feedback/'))
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: read
+      actions: read
+      packages: read
+    uses: uw-datasci/nexus-workflows/.github/workflows/feedback-fix.yml@v4
+    with:
+      infisical-project-slug: uwdsc-54e-y
+      node-version: "24"
+      pnpm-version: "12.8.1"   # same as quality-gate.yml
+      lint-command: pnpm exec turbo lint
+      typecheck-command: pnpm exec turbo check-types
+    secrets:
+      INFISICAL_CLIENT_ID: ${{ secrets.INFISICAL_CLIENT_ID }}
+      INFISICAL_CLIENT_SECRET: ${{ secrets.INFISICAL_CLIENT_SECRET }}
+
+  claude:
+    name: Claude
+    if: >-
+      (github.event_name == 'issue_comment' && github.event.issue.pull_request && contains(github.event.comment.body, '@claude')) ||
+      (github.event_name == 'pull_request_review_comment' && contains(github.event.comment.body, '@claude')) ||
+      (github.event_name == 'pull_request_review' && contains(github.event.review.body, '@claude'))
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: read
+      actions: read
+      packages: read
+    uses: uw-datasci/nexus-workflows/.github/workflows/claude-mention.yml@v4
+    with:
+      infisical-project-slug: uwdsc-54e-y
+      node-version: "24"
+      pnpm-version: "12.8.1"   # same as quality-gate.yml
+      lint-command: pnpm exec turbo lint
+      typecheck-command: pnpm exec turbo check-types
+    secrets:
+      INFISICAL_CLIENT_ID: ${{ secrets.INFISICAL_CLIENT_ID }}
+      INFISICAL_CLIENT_SECRET: ${{ secrets.INFISICAL_CLIENT_SECRET }}
+
+  notify:
+    name: Notify
+    if: >-
+      (github.event_name == 'deployment_status' && github.event.deployment_status.state == 'success' &&
+        !endsWith(github.event.deployment.environment, 'admin')) ||
+      (github.event_name == 'pull_request' && github.event.pull_request.merged && startsWith(github.event.pull_request.head.ref, 'feedback/')) ||
+      (github.event_name == 'issues' && github.event.action == 'labeled' && github.event.label.name == 'needs-info')
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: read
+    uses: uw-datasci/nexus-workflows/.github/workflows/feedback-notify.yml@v4
+    with:
+      infisical-project-slug: uwdsc-54e-y
+      production-url: https://uwdatascience.ca
+    secrets:
+      INFISICAL_CLIENT_ID: ${{ secrets.INFISICAL_CLIENT_ID }}
+      INFISICAL_CLIENT_SECRET: ${{ secrets.INFISICAL_CLIENT_SECRET }}

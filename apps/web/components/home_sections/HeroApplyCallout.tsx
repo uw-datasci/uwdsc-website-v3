@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { GlassSurface } from "@uwdsc/ui";
-import { formatTermCode } from "@uwdsc/common/utils";
+import { formatTermCode, NEXT_TERM_SHIFT, shiftTermCode } from "@uwdsc/common/utils";
 import { useApplyWindow } from "@/hooks/useApplyWindow";
 import { useCountdown } from "@/hooks/useCountdown";
 
@@ -28,7 +28,7 @@ export function HeroApplyBadge() {
   if (!open) return null;
 
   const label = termCode
-    ? `${formatTermCode(termCode)} Applications Open`
+    ? `${formatTermCode(shiftTermCode(termCode, NEXT_TERM_SHIFT))} Applications Open`
     : "Applications Open";
 
   return (

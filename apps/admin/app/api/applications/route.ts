@@ -1,18 +1,25 @@
 import { RaftResponse } from "@uw-datasci/raft";
+import { z } from "zod";
 import { isAdmin, readRoleClaims } from "@uwdsc/common/constants";
 import { applicationService } from "@uwdsc/admin";
 import { withAuth } from "@/guards/withAuth";
 import { createAuthService, createResumeService } from "@/lib/services";
 
 /**
- * GET /api/applications
- * All applications (draft and submitted) with full details, plus draft/submitted counts.
+ * GET /api/applications?termId=<uuid>
+ * Applications (draft and submitted) for one term with full details, plus draft/submitted counts.
+ * Defaults to the active term when termId is omitted.
  * Admin/exec only
  */
-export const GET = withAuth(async (_request, _context, user) => {
+export const GET = withAuth(async (request, _context, user) => {
+  const termId = new URL(request.url).searchParams.get("termId") ?? undefined;
+  if (termId !== undefined && !z.uuid().safeParse(termId).success) {
+    return RaftResponse.badRequest("termId must be a valid term ID");
+  }
+
   const [applications, statusCounts, resumeService, authService] = await Promise.all([
-    applicationService.getAllApplications(),
-    applicationService.getApplicationCounts(),
+    applicationService.getAllApplications(termId),
+    applicationService.getApplicationCounts(termId),
     createResumeService(),
     createAuthService(),
   ]);

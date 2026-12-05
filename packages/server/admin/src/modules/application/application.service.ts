@@ -42,22 +42,23 @@ class ApplicationService {
   }
 
   /**
-   * Get all applications (draft and submitted) with full details (admin only)
+   * Get all applications (draft and submitted) for a term with full details (admin only).
+   * Defaults to the active term when no termId is given.
    */
-  async getAllApplications(): Promise<ApplicationListItem[]> {
+  async getAllApplications(termId?: string): Promise<ApplicationListItem[]> {
     try {
-      return await this.repository.getAllApplicationsDetails();
+      return await this.repository.getAllApplicationsDetails(termId);
     } catch (error) {
       throw new ApiError(`Failed to get all applications: ${(error as Error).message}`, 500);
     }
   }
 
-  async getApplicationCounts(): Promise<{
+  async getApplicationCounts(termId?: string): Promise<{
     draft: number;
     submitted: number;
   }> {
     try {
-      return await this.repository.countApplications();
+      return await this.repository.countApplications(termId);
     } catch (error) {
       throw new ApiError(`Failed to get application counts: ${(error as Error).message}`, 500);
     }

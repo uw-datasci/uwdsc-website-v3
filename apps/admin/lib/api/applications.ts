@@ -9,12 +9,19 @@ import type { ApplicationsListResponse } from "@/types/applications";
 import { createApiError } from "./error";
 
 /**
- * Get all applications (draft and submitted) with full details plus draft/submitted counts.
+ * Get applications (draft and submitted) for one term with full details plus draft/submitted
+ * counts. The server defaults to the active term when termId is omitted.
  *
  * @throws Error if request fails or unauthorized
  */
-export async function getAllApplications(): Promise<ApplicationsListResponse> {
-  const response = await fetch("/api/applications");
+export async function getAllApplications(termId?: string): Promise<ApplicationsListResponse> {
+  const params = new URLSearchParams();
+  if (termId) params.append("termId", termId);
+  const queryString = params.toString();
+
+  const response = await fetch(
+    queryString ? `/api/applications?${queryString}` : "/api/applications"
+  );
 
   const data = await response.json();
 

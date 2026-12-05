@@ -11,7 +11,8 @@ import {
   SelectValue,
 } from "@uwdsc/ui";
 import { Search } from "lucide-react";
-import type { ApplicationListItem } from "@uwdsc/common/types";
+import type { ApplicationListItem, Term } from "@uwdsc/common/types";
+import { formatHiringTermCode } from "@uwdsc/common/utils";
 import {
   ALL_SUBMISSION_STATUS_FILTER,
   DEFAULT_SUBMISSION_STATUS_FILTER,
@@ -44,12 +45,18 @@ interface ApplicationsHeaderProps {
     draft: number;
     submitted: number;
   };
+  readonly terms: Term[];
+  readonly selectedTermId: string | null;
+  readonly onTermChange: (termId: string) => void;
   readonly onFilteredApplicationsChange: (filtered: ApplicationListItem[]) => void;
 }
 
 export function ApplicationsHeader({
   applications,
   statusCounts,
+  terms,
+  selectedTermId,
+  onTermChange,
   onFilteredApplicationsChange,
 }: ApplicationsHeaderProps) {
   const [submissionStatusFilter, setSubmissionStatusFilter] =
@@ -87,6 +94,14 @@ export function ApplicationsHeader({
   }, [filteredApplications, onFilteredApplicationsChange]);
 
   const totalApplications = statusCounts.draft + statusCounts.submitted;
+  const selectedTerm = terms.find((t) => t.id === selectedTermId);
+
+  const handleTermChange = (termId: string) => {
+    // Position options come from the loaded term's applications, so a position picked
+    // for one term may not exist in another
+    setPositionFilter("all");
+    onTermChange(termId);
+  };
 
   return (
     <div className="mb-4 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
@@ -136,10 +151,41 @@ export function ApplicationsHeader({
               for <span className="font-medium">{positionFilter}</span>
             </span>
           )}
+          {selectedTerm && (
+            <span>
+              {" "}
+              · <span className="font-medium">
+                {formatHiringTermCode(selectedTerm.code)}
+              </span>{" "}
+              hiring
+            </span>
+          )}
         </p>
       </div>
 
       <div className="flex flex-wrap items-end gap-3">
+        {/* Term filter */}
+        {terms.length > 0 && selectedTermId && (
+          <div className="flex flex-col gap-1">
+            <span className="text-xs font-medium text-muted-foreground">Hiring term</span>
+            <Select value={selectedTermId} onValueChange={handleTermChange}>
+              <SelectTrigger className="h-8 w-48">
+                <SelectValue placeholder="Select term" />
+              </SelectTrigger>
+              <SelectContent>
+                {terms.map((term) => (
+                  <SelectItem key={term.id} value={term.id}>
+                    {formatHiringTermCode(term.code)}
+                    {term.is_active && (
+                      <span className="ml-1 text-muted-foreground">(current)</span>
+                    )}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        )}
+
         {/* Submission status filter */}
         <div className="flex flex-col gap-1">
           <span className="text-xs font-medium text-muted-foreground">Status</span>

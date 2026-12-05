@@ -98,8 +98,12 @@ jobs:
 
   notify:
     name: Notify
+    # Vercel deploys web and admin on every push ("Preview – web", "Production – admin", ...), so
+    # each update would post twice. Only notify on web deployments: the live link is always the
+    # production URL, and organizer feedback is about the public site.
     if: >-
-      (github.event_name == 'deployment_status' && github.event.deployment_status.state == 'success') ||
+      (github.event_name == 'deployment_status' && github.event.deployment_status.state == 'success' &&
+        !endsWith(github.event.deployment.environment, 'admin')) ||
       (github.event_name == 'pull_request' && github.event.pull_request.merged && startsWith(github.event.pull_request.head.ref, 'feedback/')) ||
       (github.event_name == 'issues' && github.event.action == 'labeled' && github.event.label.name == 'needs-info')
     permissions:

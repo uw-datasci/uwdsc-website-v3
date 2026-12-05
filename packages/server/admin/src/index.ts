@@ -3,6 +3,7 @@ export * from "./modules/application/returningExec.service";
 export * from "./modules/contact/contact.service";
 export * from "./modules/email/email.service";
 export * from "./modules/events/events.service";
+export * from "./modules/execTeam/execTeam.service";
 export * from "./modules/integration/discord.service";
 export * from "./modules/integration/github.service";
 export * from "./modules/integration/linkCheck.service";

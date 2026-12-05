@@ -13,9 +13,12 @@ import {
   TermScheduleError,
   TermScheduleForbidden,
   TermScheduleLoading,
+  TermsCard,
+  TermsError,
 } from "@/components/applications/settings";
 import { usePositionsManagement } from "@/hooks/usePositionsManagement";
 import { useTermSchedule } from "@/hooks/useTermSchedule";
+import { useTerms } from "@/hooks/useTerms";
 
 export default function ApplicationSettingsPage() {
   const { loadState, load, pendingIds, togglePosition } = usePositionsManagement();
@@ -25,6 +28,39 @@ export default function ApplicationSettingsPage() {
     save: saveSchedule,
     saving,
   } = useTermSchedule();
+  const {
+    loadState: termsLoadState,
+    load: loadTerms,
+    create: createTerm,
+    creating,
+    refresh: refreshActiveTerm,
+    refreshing,
+  } = useTerms(loadSchedule);
+
+  let termsMain: ReactNode;
+  switch (termsLoadState.status) {
+    case "loading":
+      termsMain = <TermScheduleLoading />;
+      break;
+    case "error":
+      termsMain = <TermsError message={termsLoadState.message} onRetry={loadTerms} />;
+      break;
+    case "ready":
+      termsMain = (
+        <TermsCard
+          terms={termsLoadState.terms}
+          creating={creating}
+          refreshing={refreshing}
+          onCreate={createTerm}
+          onRefresh={refreshActiveTerm}
+        />
+      );
+      break;
+    default: {
+      const _exhaustive: never = termsLoadState;
+      termsMain = _exhaustive;
+    }
+  }
 
   let scheduleMain: ReactNode;
   switch (scheduleLoadState.status) {
@@ -82,11 +118,12 @@ export default function ApplicationSettingsPage() {
       <div>
         <h1 className="text-3xl font-bold">Settings</h1>
         <p className="text-muted-foreground">
-          Manage the application schedule and which roles members can apply to this cycle.
-          Access is limited to Presidents.
+          Manage terms, the application schedule, and which roles members can apply to this
+          cycle. Access is limited to Presidents.
         </p>
       </div>
 
+      {termsMain}
       {scheduleMain}
       {positionsMain}
     </div>

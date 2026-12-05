@@ -1,4 +1,5 @@
 import { BaseRepository } from "@uwdsc/db/base.repository";
+import type { Sql } from "@uwdsc/db/connection";
 import type {
   Application,
   ApplicationReviewStatus,
@@ -6,6 +7,7 @@ import type {
   AnswerWithQuestion,
   ApplicationListItem,
   AppQuestion,
+  CreateTermInput,
   ManagablePosition,
   QuestionPositionOption,
   QuestionScope,
@@ -13,6 +15,11 @@ import type {
   Term,
   TermScheduleInput,
 } from "@uwdsc/common/types";
+
+const TERM_COLUMNS = `id, code, is_active, application_release_date,
+  application_soft_deadline, application_hard_deadline,
+  start_date, end_date, onboarding_due_date,
+  returning_exec_release_date, returning_exec_deadline, created_at`;
 
 export class ApplicationRepository extends BaseRepository {
   private mapApplicationsWithDetails(
@@ -273,7 +280,7 @@ export class ApplicationRepository extends BaseRepository {
 
   /**
    * Update the active term's application schedule (release date, soft
-   * deadline, hard deadline). Returns the persisted row -- the
+   * deadline, hard deadline) and returning exec form window. Returns the persisted row -- the
    * `sync_terms_hard_deadline` trigger may clamp the hard deadline up to
    * `soft + 15 minutes`, so callers should trust the return value over the
    * input. Returns null if there is no active term.
@@ -283,7 +290,9 @@ export class ApplicationRepository extends BaseRepository {
       UPDATE public.terms
       SET application_release_date  = ${data.application_release_date},
           application_soft_deadline = ${data.application_soft_deadline},
-          application_hard_deadline = ${data.application_hard_deadline}
+          application_hard_deadline = ${data.application_hard_deadline},
+          returning_exec_release_date = ${data.returning_exec_release_date},
+          returning_exec_deadline = ${data.returning_exec_deadline}
       WHERE is_active = true
       RETURNING id, code, is_active, application_release_date,
                 application_soft_deadline, application_hard_deadline,
@@ -291,6 +300,69 @@ export class ApplicationRepository extends BaseRepository {
                 returning_exec_release_date, returning_exec_deadline, created_at
     `;
     return row ?? null;
+  }
+
+  async findTermByCode(code: string): Promise<Term | null> {
+    const [row] = await this.sql<Term[]>`
+      SELECT ${this.sql.unsafe(TERM_COLUMNS)}
+      FROM public.terms
+      WHERE code = ${code}
+      LIMIT 1
+    `;
+    return row ?? null;
+  }
+
+  /** First term whose inclusive [start_date, end_date] window overlaps the given one. */
+  async findOverlappingTerm(startDate: string, endDate: string): Promise<Term | null> {
+    const [row] = await this.sql<Term[]>`
+      SELECT ${this.sql.unsafe(TERM_COLUMNS)}
+      FROM public.terms
+      WHERE tstzrange(start_date, end_date, '[]')
+            && tstzrange(${startDate}::timestamptz, ${endDate}::timestamptz, '[]')
+      ORDER BY start_date
+      LIMIT 1
+    `;
+    return row ?? null;
+  }
+
+  async createTerm(data: CreateTermInput): Promise<Term> {
+    const [row] = await this.sql<Term[]>`
+      INSERT INTO public.terms (code, start_date, end_date)
+      VALUES (${data.code}, ${data.start_date}, ${data.end_date})
+      RETURNING ${this.sql.unsafe(TERM_COLUMNS)}
+    `;
+    return row!;
+  }
+
+  /**
+   * Re-sync `is_active` with each term's date window. The
+   * `terms_sync_is_active_from_window` trigger only runs on writes, so a term
+   * stays active past its end date (and the next never turns on) until its row
+   * is touched. Stale terms are deactivated before the current one is
+   * activated so `terms_at_most_one_active` is never violated mid-transaction.
+   * Returns the now-active term, or null if no term covers today.
+   */
+  async refreshActiveTerm(): Promise<Term | null> {
+    return this.sql.begin(async (txRaw) => {
+      const tx = txRaw as unknown as Sql;
+      await tx`
+        UPDATE public.terms
+        SET is_active = false
+        WHERE is_active AND NOT (start_date <= now() AND now() <= end_date)
+      `;
+      await tx`
+        UPDATE public.terms
+        SET is_active = true
+        WHERE NOT is_active AND start_date <= now() AND now() <= end_date
+      `;
+      const [row] = await tx<Term[]>`
+        SELECT ${tx.unsafe(TERM_COLUMNS)}
+        FROM public.terms
+        WHERE is_active = true
+        LIMIT 1
+      `;
+      return row ?? null;
+    });
   }
 
   async getAllQuestions(): Promise<AppQuestion[]> {

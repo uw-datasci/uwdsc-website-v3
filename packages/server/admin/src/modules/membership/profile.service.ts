@@ -57,6 +57,17 @@ class ProfileService {
   }
 
   /**
+   * The profile's website role (member, exec, admin, pres, alum), or null if there's no profile.
+   */
+  async getUserRole(profileId: string): Promise<string | null> {
+    try {
+      return await this.repository.getUserRole(profileId);
+    } catch (error) {
+      throw new ApiError(`Failed to get user role: ${(error as Error).message}`, 500);
+    }
+  }
+
+  /**
    * Get the profile by profile ID
    */
   async getProfileById(profileId: string): Promise<Profile | null> {
@@ -101,12 +112,22 @@ class ProfileService {
    * `member` and `alum` carry no subteam; `exec`, `admin`, and `pres` must have one.
    * The same rule is enforced by the `user_roles_subteam_matches_role` check constraint —
    * checking it here turns a constraint violation into a clean 400.
+   *
+   * Nobody can change their own role: another president (or direct database access) has to.
    */
   async updateMemberRole(
     profileId: string,
     role: UserRole,
-    subteamId: number | null
+    subteamId: number | null,
+    actorId: string
   ): Promise<{ success: boolean; error?: string }> {
+    if (profileId === actorId) {
+      return {
+        success: false,
+        error: "You can't change your own role. Ask another president.",
+      };
+    }
+
     if (!roleRequiresSubteam(role) && subteamId !== null) {
       return {
         success: false,

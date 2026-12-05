@@ -25,7 +25,8 @@
         "FEED_HASH_SALT",
         "SUPPORT_DISCORD_WEBHOOK_URL",
         "RAFT_APP_NAME",
-        "RAFT_DATABASE_URL"
+        "RAFT_DATABASE_URL",
+        "NEXUS_BOT_INTERNAL_TOKEN"
       ]
     },
     "lint": { "dependsOn": ["^lint"] },

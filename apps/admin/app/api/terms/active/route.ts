@@ -17,7 +17,7 @@ export const GET = withAuth(async () => {
 /**
  * PATCH /api/terms/active
  * Update the active term's application schedule (release date, soft
- * deadline, hard deadline). President only.
+ * deadline, hard deadline) and returning exec form window. President only.
  */
 export const PATCH = withPresAccess(async (request) => {
   const body = await request.json();
@@ -28,6 +28,10 @@ export const PATCH = withPresAccess(async (request) => {
     );
   }
 
-  const term = await adminApplicationService.updateActiveTermSchedule(parsed.data);
+  const term = await adminApplicationService.updateActiveTermSchedule({
+    ...parsed.data,
+    returning_exec_release_date: parsed.data.returning_exec_release_date || null,
+    returning_exec_deadline: parsed.data.returning_exec_deadline || null,
+  });
   return RaftResponse.ok({ success: true, term });
 });

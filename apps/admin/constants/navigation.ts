@@ -12,6 +12,7 @@ import {
   Mail,
   ReceiptText,
   Settings,
+  ShieldCheck,
   UserCheck,
   Users,
 } from "lucide-react";
@@ -51,6 +52,7 @@ export const getAdminNavigation = (
         { name: "Submissions", href: "/members/submissions", icon: ReceiptText },
       ],
     },
+    ...(isPres(role) ? [{ name: "Exec Team", href: "/exec-team", icon: ShieldCheck }] : []),
     {
       name: "Applications",
       href: "/applications",

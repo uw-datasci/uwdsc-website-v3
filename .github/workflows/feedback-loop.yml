@@ -99,7 +99,8 @@ jobs:
   notify:
     name: Notify
     if: >-
-      (github.event_name == 'deployment_status' && github.event.deployment_status.state == 'success') ||
+      (github.event_name == 'deployment_status' && github.event.deployment_status.state == 'success' &&
+        !endsWith(github.event.deployment.environment, 'admin')) ||
       (github.event_name == 'pull_request' && github.event.pull_request.merged && startsWith(github.event.pull_request.head.ref, 'feedback/')) ||
       (github.event_name == 'issues' && github.event.action == 'labeled' && github.event.label.name == 'needs-info')
     permissions:

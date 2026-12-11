@@ -51,3 +51,12 @@ export function formatTermCode(code: string): string {
   const label = SEASON_LABELS[season as TermSeason] ?? code;
   return `${label} ${year}`;
 }
+
+/**
+ * Label for the term applicants are hiring into. Applications are stored under the term that
+ * was active when the applicant applied, but they apply to join the following term
+ * (e.g. F26 → Winter 2027).
+ */
+export function formatHiringTermCode(code: string): string {
+  return formatTermCode(shiftTermCode(code, NEXT_TERM_SHIFT));
+}

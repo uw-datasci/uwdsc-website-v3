@@ -32,7 +32,7 @@ jobs:
     with:
       node-version: ${{ needs.setup.outputs.node-version }}
       pnpm-version: ${{ needs.setup.outputs.pnpm-version }}
-      lint-command: pnpm exec turbo lint
+      lint-command: pnpm exec turbo lint && pnpm format:check
       typecheck-command: pnpm exec turbo check-types
     secrets:
       TURBO_TEAM: ${{ secrets.TURBO_TEAM }}

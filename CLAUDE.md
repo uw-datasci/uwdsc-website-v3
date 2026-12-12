@@ -13,12 +13,13 @@ pnpm dev:admin      # admin only
 pnpm build          # turbo build all packages
 pnpm lint           # turbo lint (eslint runs with --max-warnings 0, so warnings fail)
 pnpm check-types    # turbo tsc --noEmit across the workspace
-pnpm format         # prettier --write
+pnpm format         # prettier --write . (format:check = --check; CI and pre-push run it)
+pnpm check          # what pre-push runs: format:check, lint, check-types, then next build for web + admin with secrets
 pnpm ui:add <name>  # add a shadcn primitive to @uwdsc/ui (e.g. pnpm ui:add dialog)
 pnpm migrate        # run DB migrations up (also :down :reset :check :create)
 ```
 
-There is **no test framework** in this repo. Verify changes with `pnpm lint`, `pnpm check-types`, and by running the relevant app.
+There is **no test framework** in this repo. Verify changes with `pnpm lint`, `pnpm check-types`, and by running the relevant app. Husky hooks run lint-staged + `check-types` on commit and `pnpm check` on push (see README "Git hooks").
 
 ## Monorepo layout
 

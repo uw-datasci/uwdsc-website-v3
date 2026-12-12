@@ -1,0 +1,10 @@
+if ! command -v pnpm >/dev/null 2>&1; then
+  echo "pre-commit: pnpm not found on PATH."
+  echo "GUI git clients (GitHub Desktop, VS Code) don't load your shell profile."
+  echo "Fix: see 'Git hooks' in README.md (add your Node/pnpm PATH to ~/.config/husky/init.sh)."
+  exit 1
+fi
+
+# Format staged files, ESLint --fix staged .ts/.tsx per package (auto-fixes and re-stages), then typecheck (turbo, cached).
+pnpm exec lint-staged
+pnpm check-types

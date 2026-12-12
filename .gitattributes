@@ -1,0 +1,2 @@
+# Git hooks run through sh (Git Bash on Windows), which breaks on CRLF line endings.
+.husky/** text eol=lf

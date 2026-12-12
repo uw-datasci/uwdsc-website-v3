@@ -24,7 +24,7 @@ function ComputerVisionMotif({ className }: MotifProps) {
       {[18, 38, 58, 78].flatMap((y) =>
         [18, 38, 58, 78].map((x) => (
           <circle key={`${x}-${y}`} cx={x} cy={y} r="2.5" fill="currentColor" opacity="0.35" />
-        )),
+        ))
       )}
       <rect
         x="12"
@@ -69,7 +69,7 @@ function RecommendationMotif({ className }: MotifProps) {
             strokeWidth="1.5"
             opacity="0.35"
           />
-        )),
+        ))
       )}
       {left.map((y) => (
         <circle key={`l-${y}`} cx="20" cy={y} r="6" fill="currentColor" opacity="0.9" />

@@ -5,7 +5,7 @@ on:
     # Allows manual trigger from GitHub UI
     inputs:
       confirm:
-        description: "Type \"migrate\" to confirm running migrations"
+        description: 'Type "migrate" to confirm running migrations'
         required: true
   push:
     branches:

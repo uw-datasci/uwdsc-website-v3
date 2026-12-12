@@ -30,7 +30,9 @@ class ContactService {
   async notifyDiscord(data: ContactSubmissionData): Promise<void> {
     const webhookUrl = process.env.SUPPORT_DISCORD_WEBHOOK_URL;
     if (!webhookUrl) {
-      console.warn("[ContactService] Missing SUPPORT_DISCORD_WEBHOOK_URL, skipping Discord notify");
+      console.warn(
+        "[ContactService] Missing SUPPORT_DISCORD_WEBHOOK_URL, skipping Discord notify"
+      );
       return;
     }
 

@@ -32,7 +32,7 @@ jobs:
     with:
       node-version: ${{ needs.setup.outputs.node-version }}
       pnpm-version: ${{ needs.setup.outputs.pnpm-version }}
-      lint-command: pnpm exec turbo lint
+      lint-command: pnpm exec turbo lint && pnpm format:check
       typecheck-command: pnpm exec turbo check-types
     secrets:
       TURBO_TEAM: ${{ secrets.TURBO_TEAM }}
@@ -40,7 +40,7 @@ jobs:
 
   build-web:
     name: Build - Web
-    needs: [ setup, code-quality ]
+    needs: [setup, code-quality]
     uses: uw-datasci/nexus-workflows/.github/workflows/build-node.yml@v4
     with:
       node-version: ${{ needs.setup.outputs.node-version }}
@@ -56,7 +56,7 @@ jobs:
 
   build-admin:
     name: Build - Admin
-    needs: [ setup, code-quality ]
+    needs: [setup, code-quality]
     uses: uw-datasci/nexus-workflows/.github/workflows/build-node.yml@v4
     with:
       node-version: ${{ needs.setup.outputs.node-version }}
@@ -73,7 +73,7 @@ jobs:
   quality-summary:
     name: Quality Gate Summary
     runs-on: ubuntu-latest
-    needs: [ code-quality, build-web, build-admin ]
+    needs: [code-quality, build-web, build-admin]
     if: always()
     permissions:
       pull-requests: write

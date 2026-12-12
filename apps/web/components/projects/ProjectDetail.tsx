@@ -84,7 +84,9 @@ export function ProjectDetail({ project, onClose }: ProjectDetailProps) {
           <p className="mb-8 leading-loose text-grey1">{project.description}</p>
 
           <div className="mb-8">
-            <p className="mb-4 text-xs font-medium uppercase tracking-[0.2em] text-grey2">Team</p>
+            <p className="mb-4 text-xs font-medium uppercase tracking-[0.2em] text-grey2">
+              Team
+            </p>
             <ul className="grid gap-2 sm:grid-cols-2">
               {project.team.map((member) => (
                 <li

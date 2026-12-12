@@ -20,11 +20,7 @@ interface TileDropdownProps {
   readonly layout?: "grid" | "list";
 }
 
-function TileLink({
-  item,
-}: {
-  readonly item: NavGroup["items"][number];
-}) {
+function TileLink({ item }: { readonly item: NavGroup["items"][number] }) {
   const Icon = item.icon;
 
   return (
@@ -40,11 +36,7 @@ function TileLink({
   );
 }
 
-function TileRow({
-  item,
-}: {
-  readonly item: NavGroup["items"][number];
-}) {
+function TileRow({ item }: { readonly item: NavGroup["items"][number] }) {
   const Icon = item.icon;
 
   return (
@@ -127,7 +119,9 @@ export function TileDropdown({ group, layout = "grid" }: TileDropdownProps) {
           className="p-0 min-w-full"
         >
           <ul
-            className={layout === "list" ? "flex w-44 flex-col gap-1 p-2" : "grid grid-cols-2 gap-1 p-2"}
+            className={
+              layout === "list" ? "flex w-44 flex-col gap-1 p-2" : "grid grid-cols-2 gap-1 p-2"
+            }
           >
             {group.items.map((item) =>
               layout === "list" ? (
@@ -138,7 +132,7 @@ export function TileDropdown({ group, layout = "grid" }: TileDropdownProps) {
                 <li key={item.href}>
                   <TileLink item={item} />
                 </li>
-              ),
+              )
             )}
           </ul>
         </GlassSurface>

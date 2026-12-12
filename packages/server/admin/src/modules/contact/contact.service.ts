@@ -13,7 +13,10 @@ class ContactSubmissionService {
     try {
       return await this.repository.listSubmissions();
     } catch (error) {
-      throw new ApiError(`Failed to list contact submissions: ${(error as Error).message}`, 500);
+      throw new ApiError(
+        `Failed to list contact submissions: ${(error as Error).message}`,
+        500
+      );
     }
   }
 

@@ -14,7 +14,7 @@ export function TopicBadge({ topic, className }: TopicBadgeProps) {
       className={cn(
         "inline-flex w-fit items-center rounded-full border px-3 py-1 text-xs font-medium tracking-wide",
         badgeClass,
-        className,
+        className
       )}
     >
       {label}

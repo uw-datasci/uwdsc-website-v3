@@ -9,19 +9,24 @@
     "dev:admin": "turbo dev --filter=admin...",
     "lint": "turbo lint",
     "check-types": "turbo check-types",
-    "format": "prettier --write \"**/*.{ts,tsx,md}\"",
+    "check": "pnpm format:check && turbo lint check-types && pnpm check:build",
+    "check:build": "pnpm --filter web exec node ../../scripts/with-secrets.mjs web -- next build && pnpm --filter admin exec node ../../scripts/with-secrets.mjs admin -- next build",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "ui:add": "node scripts/ui-add.js",
-    "pull-secrets": "node scripts/pull-secrets.js",
     "migrate": "node scripts/migrate.js up",
     "migrate:down": "node scripts/migrate.js down",
     "migrate:reset": "node scripts/migrate.js reset",
     "migrate:check": "node scripts/migrate.js check",
-    "migrate:create": "node scripts/migrate.js create"
+    "migrate:create": "node scripts/migrate.js create",
+    "prepare": "husky"
   },
   "devDependencies": {
     "@uwdsc/eslint-config": "workspace:*",
     "@uwdsc/typescript-config": "workspace:*",
     "eslint": "^9.39.2",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.7.0",
     "prettier": "^3.7.4",
     "turbo": "^2.11.5",
     "typescript": "^5.7.3"

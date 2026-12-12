@@ -15,7 +15,7 @@ interface ProjectCardProps {
 
 export const ProjectCard = forwardRef<HTMLDivElement, ProjectCardProps>(function ProjectCard(
   { project, isActive, onOpen },
-  ref,
+  ref
 ) {
   const { motifClass } = PROJECT_TOPICS[project.topic];
 

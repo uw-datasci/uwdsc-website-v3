@@ -1,0 +1,9 @@
+if ! command -v pnpm >/dev/null 2>&1; then
+  echo "pre-push: pnpm not found on PATH."
+  echo "GUI git clients (GitHub Desktop, VS Code) don't load your shell profile."
+  echo "Fix: see 'Git hooks' in README.md (add your Node/pnpm PATH to ~/.config/husky/init.sh)."
+  exit 1
+fi
+
+# Mirrors the CI Quality Gate: format check, lint, typecheck, then build each app.
+pnpm check

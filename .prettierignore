@@ -11,3 +11,11 @@ build
 pnpm-lock.yaml
 coverage
 .vercel
+pnpm-workspace.yaml
+.infisical.json
+.github/context/
+.claude/
+next-env.d.ts
+packages/server/db/src/migrations/
+# Root AGENTS.md has a block that turbo rewrites itself when an AI agent runs it.
+/AGENTS.md

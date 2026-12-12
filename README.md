@@ -21,10 +21,10 @@ cd uwdsc-website-v3
 # 2. Install dependencies
 pnpm install
 
-# 3. Set up environment variables
-pnpm pull-secrets
+# 3. Set up the Infisical machine identity (or leave it blank to log in as yourself)
+cp .env.example .env
 
-# 4. Start development servers
+# 4. Start development servers (secrets are injected at runtime, never written to disk)
 pnpm dev
 ```
 
@@ -36,8 +36,38 @@ pnpm dev:web                   # Start main website only
 pnpm dev:admin                 # Start admin app only
 pnpm build                     # Build all packages
 pnpm lint                      # Lint all packages
+pnpm format                    # Format the whole repo with prettier
+pnpm check                     # Everything pre-push runs (format check, lint, types, builds)
 pnpm ui:add <component-name>   # Add shadcn components
 ```
+
+## Git hooks
+
+`pnpm install` sets up [husky](https://typicode.github.io/husky/) hooks that mirror the CI
+Quality Gate, so problems surface before a PR does:
+
+| Hook       | Runs                                                                                                                                                                                             | Time          |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------- |
+| pre-commit | `lint-staged`: prettier `--write` on staged files, then `eslint --fix` on staged `.ts`/`.tsx` from the package that owns them (re-staged automatically), then `pnpm check-types` (turbo, cached) | a few seconds |
+| pre-push   | `pnpm check`: prettier `--check`, `turbo lint check-types`, then `next build` for web and admin (secrets injected from Infisical)                                                                | ~30–60s       |
+
+Run `pnpm check` yourself at any time, and `pnpm format` to format the whole repo. Skip a hook
+once with `git commit --no-verify` or `git push --no-verify` (CI still runs the same checks).
+Don't run `pnpm ci`: that's pnpm's built-in clean install, and it deletes `node_modules`.
+
+**GitHub Desktop / VS Code Source Control.** The hooks run there too. On macOS, GUI apps don't
+load your shell profile, so if Node or pnpm comes from nvm, fnm, or `PNPM_HOME`, the hook fails
+with "pnpm not found on PATH". Husky sources `~/.config/husky/init.sh` before every hook, so
+put your PATH setup there once:
+
+```sh
+# ~/.config/husky/init.sh — pick what matches your setup
+export NVM_DIR="$HOME/.nvm"; [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
+export PNPM_HOME="$HOME/Library/pnpm"; export PATH="$PNPM_HOME:$PATH"
+```
+
+**Windows.** Hooks run through Git for Windows' `sh`, which GitHub Desktop bundles too.
+`.gitattributes` keeps `.husky/` files on LF line endings, because CRLF breaks `sh`.
 
 ## 📚 Documentation
 

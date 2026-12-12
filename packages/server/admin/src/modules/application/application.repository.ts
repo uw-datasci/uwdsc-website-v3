@@ -48,8 +48,15 @@ export class ApplicationRepository extends BaseRepository {
     }));
   }
 
-  /** Headline counts for admin dashboard (includes drafts not returned by getAllApplicationsWithDetails). */
-  async countApplications(): Promise<{
+  /** Scopes application queries to one term, defaulting to the active term. */
+  private applicationTermCondition(termId?: string) {
+    return termId
+      ? this.sql`term_id = ${termId}`
+      : this.sql`term_id = (SELECT id FROM public.terms WHERE is_active = true LIMIT 1)`;
+  }
+
+  /** Draft/submitted counts for one term (defaults to the active term). */
+  async countApplications(termId?: string): Promise<{
     draft: number;
     submitted: number;
   }> {
@@ -58,15 +65,16 @@ export class ApplicationRepository extends BaseRepository {
         COUNT(*) FILTER (WHERE status = 'draft')::int AS draft,
         COUNT(*) FILTER (WHERE status = 'submitted')::int AS submitted
       FROM hiring.applications
+      WHERE ${this.applicationTermCondition(termId)}
     `;
     return row ?? { draft: 0, submitted: 0 };
   }
 
   /**
-   * Get all applications (draft and submitted) with position selections (incl. names)
-   * and answers (incl. question text).
+   * Get all applications (draft and submitted) for one term (defaults to the active term)
+   * with position selections (incl. names) and answers (incl. question text).
    */
-  async getAllApplicationsDetails(): Promise<ApplicationListItem[]> {
+  async getAllApplicationsDetails(termId?: string): Promise<ApplicationListItem[]> {
     const applications = await this.sql<Application[]>`
       SELECT
         id,
@@ -84,6 +92,7 @@ export class ApplicationRepository extends BaseRepository {
         status,
         submitted_at
       FROM hiring.applications
+      WHERE ${this.applicationTermCondition(termId)}
       ORDER BY submitted_at DESC NULLS LAST, full_name ASC
     `;
 

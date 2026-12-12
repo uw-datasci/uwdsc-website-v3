@@ -71,7 +71,9 @@ export default function ApplicationSettingsPage() {
       scheduleMain = <TermScheduleForbidden message={scheduleLoadState.message} />;
       break;
     case "error":
-      scheduleMain = <TermScheduleError message={scheduleLoadState.message} onRetry={loadSchedule} />;
+      scheduleMain = (
+        <TermScheduleError message={scheduleLoadState.message} onRetry={loadSchedule} />
+      );
       break;
     case "empty":
       scheduleMain = <TermScheduleEmpty />;

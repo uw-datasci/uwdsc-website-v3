@@ -1,5 +1,5 @@
 import { RaftResponse } from "@uw-datasci/raft";
-import { applicationService as adminApplicationService } from "@uwdsc/admin";
+import { termService } from "@uwdsc/admin";
 import { applicationService } from "@uwdsc/core";
 import { withAuth } from "@/guards/withAuth";
 import { withPresAccess } from "@/guards/withPresAccess";
@@ -17,7 +17,8 @@ export const GET = withAuth(async () => {
 
 /**
  * POST /api/terms
- * Create a term (code, start date, end date). President only.
+ * Create a term (code, start date, end date) that a hiring cycle can then target.
+ * President only.
  */
 export const POST = withPresAccess(async (request) => {
   const body = await request.json();
@@ -26,6 +27,6 @@ export const POST = withPresAccess(async (request) => {
     return RaftResponse.badRequest(parsed.error.issues[0]?.message ?? "Invalid term payload");
   }
 
-  const term = await adminApplicationService.createTerm(parsed.data);
+  const term = await termService.createTerm(parsed.data);
   return RaftResponse.ok({ success: true, term });
 });

@@ -55,8 +55,8 @@ export function OfferEmail({
         </Row>
       </Section>
       <Text style={{ ...recruitingText, marginTop: "16px" }}>
-        Please respond by <strong>{deadline}</strong>. You&apos;ll sign in with the account
-        you applied with.
+        Please respond by <strong>{deadline}</strong>. You&apos;ll sign in with the account you
+        applied with.
       </Text>
       <Section style={{ margin: "4px 0 8px" }}>
         <Button

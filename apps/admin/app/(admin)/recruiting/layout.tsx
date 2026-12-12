@@ -16,7 +16,9 @@ export default async function RecruitingLayout({ children }: { readonly children
         <Card className="max-w-md">
           <CardHeader>
             <CardTitle>Access restricted</CardTitle>
-            <CardDescription>Recruiting is only available to VPs and presidents.</CardDescription>
+            <CardDescription>
+              Recruiting is only available to VPs and presidents.
+            </CardDescription>
           </CardHeader>
         </Card>
       </div>

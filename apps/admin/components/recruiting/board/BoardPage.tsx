@@ -149,10 +149,7 @@ export function BoardPage() {
       />
 
       {board.cards.length === 0 && (
-        <EmptyNotice
-          title="No applications yet"
-          body="Cards show up here as people apply."
-        />
+        <EmptyNotice title="No applications yet" body="Cards show up here as people apply." />
       )}
       {board.cards.length > 0 && visible.length === 0 && (
         <EmptyNotice

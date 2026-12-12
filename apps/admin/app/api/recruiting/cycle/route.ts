@@ -22,6 +22,8 @@ export const POST = withRecruiting(
   },
   {
     require: (caps) =>
-      caps.can.startCycle ? null : "Only presidents can start a cycle, and only when none exists",
+      caps.can.startCycle
+        ? null
+        : "Only presidents can start a cycle, and only when none exists",
   }
 );

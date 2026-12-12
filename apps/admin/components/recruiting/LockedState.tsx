@@ -75,7 +75,14 @@ interface LockedLayoutProps {
   readonly accent?: boolean;
 }
 
-function LockedLayout({ icon, title, description, action, footnote, accent }: LockedLayoutProps) {
+function LockedLayout({
+  icon,
+  title,
+  description,
+  action,
+  footnote,
+  accent,
+}: LockedLayoutProps) {
   return (
     <div className="flex flex-1 items-center justify-center px-4 py-16">
       <div className="flex max-w-md flex-col items-center text-center">

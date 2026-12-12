@@ -2,7 +2,11 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { createSupabaseMiddlewareClient } from "@uwdsc/db";
 import { isProfileCompleteForMiddleware } from "@uwdsc/db/supabase/profile";
-import { ADMIN_ROLES, WEB_COMPLETE_PROFILE_PATH, readRoleClaims } from "@uwdsc/common/constants";
+import {
+  ADMIN_ROLES,
+  WEB_COMPLETE_PROFILE_PATH,
+  readRoleClaims,
+} from "@uwdsc/common/constants";
 import { safeRedirect } from "@uwdsc/common/utils";
 
 const LOGIN_ROUTE = "/login";

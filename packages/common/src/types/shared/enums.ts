@@ -41,11 +41,7 @@ export type CyclePhase = "leadership" | "setup" | "open" | "review" | "offers" |
 export type LeadershipKind = "continuing" | "appointed" | "public_hire";
 
 export type CycleEventType =
-  | "cycle_started"
-  | "leadership_locked"
-  | "leadership_edited"
-  | "phase_changed"
-  | "finalized";
+  "cycle_started" | "leadership_locked" | "leadership_edited" | "phase_changed" | "finalized";
 
 export type NoteKind = "general" | "interview";
 

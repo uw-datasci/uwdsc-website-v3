@@ -21,10 +21,10 @@ cd uwdsc-website-v3
 # 2. Install dependencies
 pnpm install
 
-# 3. Set up environment variables
-pnpm pull-secrets
+# 3. Set up the Infisical machine identity (or leave it blank to log in as yourself)
+cp .env.example .env
 
-# 4. Start development servers
+# 4. Start development servers (secrets are injected at runtime, never written to disk)
 pnpm dev
 ```
 

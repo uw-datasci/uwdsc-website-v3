@@ -1,7 +1,7 @@
 {
   "$schema": "https://v2-11-5.turborepo.dev/schema.json",
   "ui": "tui",
-  "globalPassThroughEnv": ["NEXT_RUNTIME"],
+  "globalPassThroughEnv": ["NEXT_RUNTIME", "NEXT_PHASE"],
   "tasks": {
     "build": {
       "dependsOn": ["^build"],

@@ -15,7 +15,6 @@ pnpm lint           # turbo lint (eslint runs with --max-warnings 0, so warnings
 pnpm check-types    # turbo tsc --noEmit across the workspace
 pnpm format         # prettier --write
 pnpm ui:add <name>  # add a shadcn primitive to @uwdsc/ui (e.g. pnpm ui:add dialog)
-pnpm pull-secrets   # fetch env vars from Infisical
 pnpm migrate        # run DB migrations up (also :down :reset :check :create)
 ```
 
@@ -66,7 +65,7 @@ Every route handler is wrapped so unhandled errors are quarantined to Postgres (
 
 ## Secrets & migrations
 
-- Env vars come from **Infisical** (`.infisical.json`), pulled with `pnpm pull-secrets` — not from committed `.env` files.
+- Env vars come from **Infisical** (`.infisical.json`) and are injected at runtime by `scripts/with-secrets.mjs`: each app's `dev` script runs through `infisical run`, so secrets are never written to disk. The root `.env` (from `.env.example`) only holds the machine identity and the Infisical paths. Migrations are separate: `pnpm migrate` reads `DATABASE_URL` from `packages/server/db/.env.local` or `.env.local`.
 - Migration files live in `packages/server/db/src/migrations/`; run them with `pnpm migrate` (db-migrate under the hood). Use `pnpm migrate:create` to scaffold a new one. The `raft` schema and its migrations belong to the raft repo, not this one — never add a migration here for it.
 
 ## Further reading

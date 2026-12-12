@@ -11,10 +11,11 @@ pnpm dev            # all apps (web + admin)
 pnpm dev:web        # web only (port 3000)
 pnpm dev:admin      # admin only
 pnpm build          # turbo build all packages
+pnpm build:local    # next build for web + admin with secrets from Infisical (plain build is for CI/Vercel)
 pnpm lint           # turbo lint (eslint runs with --max-warnings 0, so warnings fail)
 pnpm check-types    # turbo tsc --noEmit across the workspace
 pnpm format         # prettier --write . (format:check = --check; CI and pre-push run it)
-pnpm check          # what pre-push runs: format:check, lint, check-types, then next build for web + admin with secrets
+pnpm check          # what pre-push runs: format:check, lint, check-types, then build:local
 pnpm ui:add <name>  # add a shadcn primitive to @uwdsc/ui (e.g. pnpm ui:add dialog)
 pnpm migrate        # run DB migrations up (also :down :reset :check :create)
 ```

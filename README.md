@@ -35,6 +35,7 @@ pnpm dev                       # Start all apps
 pnpm dev:web                   # Start main website only
 pnpm dev:admin                 # Start admin app only
 pnpm build                     # Build all packages
+pnpm build:local               # Build web + admin with secrets injected (local)
 pnpm lint                      # Lint all packages
 pnpm format                    # Format the whole repo with prettier
 pnpm check                     # Everything pre-push runs (format check, lint, types, builds)
@@ -49,11 +50,14 @@ Quality Gate, so problems surface before a PR does:
 | Hook       | Runs                                                                                                                                                                                             | Time          |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------- |
 | pre-commit | `lint-staged`: prettier `--write` on staged files, then `eslint --fix` on staged `.ts`/`.tsx` from the package that owns them (re-staged automatically), then `pnpm check-types` (turbo, cached) | a few seconds |
-| pre-push   | `pnpm check`: prettier `--check`, `turbo lint check-types`, then `next build` for web and admin (secrets injected from Infisical)                                                                | ~30–60s       |
+| pre-push   | `pnpm check`: prettier `--check`, `turbo lint check-types`, then `pnpm build:local` (web and admin with secrets injected from Infisical)                                                         | ~30–60s       |
 
 Run `pnpm check` yourself at any time, and `pnpm format` to format the whole repo. Skip a hook
 once with `git commit --no-verify` or `git push --no-verify` (CI still runs the same checks).
 Don't run `pnpm ci`: that's pnpm's built-in clean install, and it deletes `node_modules`.
+
+`pnpm build:local` builds with secrets injected from Infisical; plain `pnpm build` is what CI
+and Vercel run, with their own environment, so it fails locally on missing secrets.
 
 **GitHub Desktop / VS Code Source Control.** The hooks run there too. On macOS, GUI apps don't
 load your shell profile, so if Node or pnpm comes from nvm, fnm, or `PNPM_HOME`, the hook fails

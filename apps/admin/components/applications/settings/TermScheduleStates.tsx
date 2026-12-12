@@ -1,6 +1,14 @@
 "use client";
 
-import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Spinner } from "@uwdsc/ui";
+import {
+  Button,
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+  Spinner,
+} from "@uwdsc/ui";
 
 export function TermScheduleLoading() {
   return (

@@ -98,8 +98,7 @@ export const POST = withRaftRoute(async (request) => {
             name,
             email,
             subject: contents.email.subject ?? "(no subject)",
-            message:
-              contents.email.text ?? (contents.email.html ? "(html-only)" : "(no body)"),
+            message: contents.email.text ?? (contents.email.html ? "(html-only)" : "(no body)"),
             source: "email",
             resend_email_id: contents.email.id,
           }),

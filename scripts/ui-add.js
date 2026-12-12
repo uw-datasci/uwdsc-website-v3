@@ -25,9 +25,7 @@ const indexPath = join(uiDir, "src", "index.ts");
 
 function getComponentFiles() {
   if (!existsSync(componentsDir)) return [];
-  return readdirSync(componentsDir).filter(
-    (f) => f.endsWith(".tsx") || f.endsWith(".ts")
-  );
+  return readdirSync(componentsDir).filter((f) => f.endsWith(".tsx") || f.endsWith(".ts"));
 }
 
 function updateIndexExports(newFiles) {
@@ -75,9 +73,7 @@ child.on("exit", (code) => {
       console.log(
         "⚠️  Could not detect new component file(s). Please add the export(s) manually to packages/ui/src/index.ts:"
       );
-      console.log(
-        `   export * from "./components/<component-file-name-without-extension>"`
-      );
+      console.log(`   export * from "./components/<component-file-name-without-extension>"`);
       console.log("");
     }
   } else {

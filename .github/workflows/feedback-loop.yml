@@ -66,7 +66,7 @@ jobs:
     with:
       infisical-project-slug: uwdsc-54e-y
       node-version: "24"
-      pnpm-version: "12.8.1"   # same as quality-gate.yml
+      pnpm-version: "12.8.1" # same as quality-gate.yml
       lint-command: pnpm exec turbo lint
       typecheck-command: pnpm exec turbo check-types
     secrets:
@@ -89,7 +89,7 @@ jobs:
     with:
       infisical-project-slug: uwdsc-54e-y
       node-version: "24"
-      pnpm-version: "12.8.1"   # same as quality-gate.yml
+      pnpm-version: "12.8.1" # same as quality-gate.yml
       lint-command: pnpm exec turbo lint
       typecheck-command: pnpm exec turbo check-types
     secrets:

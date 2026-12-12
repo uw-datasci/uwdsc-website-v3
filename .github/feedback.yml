@@ -13,6 +13,18 @@ dev_team: web-platform
 agent:
   enabled: true
   max_files: 5
-  never_touch: [packages/server/db/src/migrations/**, packages/server/core/src/modules/auth/**, apps/*/app/api/auth/**, proxy.ts, vercel.json, .github/**, package.json, pnpm-lock.yaml, pnpm-workspace.yaml, turbo.json]
+  never_touch:
+    [
+      packages/server/db/src/migrations/**,
+      packages/server/core/src/modules/auth/**,
+      apps/*/app/api/auth/**,
+      proxy.ts,
+      vercel.json,
+      .github/**,
+      package.json,
+      pnpm-lock.yaml,
+      pnpm-workspace.yaml,
+      turbo.json,
+    ]
 project:
   number: 24

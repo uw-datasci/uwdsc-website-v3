@@ -45,9 +45,7 @@ export async function getActiveTerm(): Promise<Term | null> {
  *
  * @throws Error if request fails, unauthorized, or there is no active term
  */
-export async function updateActiveTermSchedule(
-  values: TermScheduleFormValues,
-): Promise<Term> {
+export async function updateActiveTermSchedule(values: TermScheduleFormValues): Promise<Term> {
   const response = await fetch("/api/terms/active", {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },

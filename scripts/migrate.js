@@ -26,7 +26,7 @@ if (!isProduction && !isCI) {
   // Try to load from packages/server/db/.env.local first (db-specific env)
   const dbEnvPath = path.join(__dirname, "..", "packages", "server", "db", ".env.local");
   const rootEnvPath = path.join(__dirname, "..", ".env.local");
-  
+
   let envLoaded = false;
 
   // Check if db .env.local exists
@@ -35,7 +35,7 @@ if (!isProduction && !isCI) {
     console.log("✓ Loaded environment from packages/server/db/.env.local");
     envLoaded = true;
   }
-  
+
   // Also load root .env.local if it exists (for additional env vars)
   if (fs.existsSync(rootEnvPath)) {
     dotenv.config({ path: rootEnvPath });

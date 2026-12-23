@@ -15,14 +15,7 @@ export default function TeamCard({ member }: TeamCardProps) {
     <Card className="relative w-full max-w-xs overflow-hidden border-0 bg-linear-to-br from-gray-900 to-black p-0 transition-all duration-300 hover:shadow-xl hover:shadow-primary/20">
       {/* Member Image */}
       <div className="relative h-80 w-full overflow-hidden">
-        <Image
-          src={imageSrc}
-          alt={member.name}
-          fill
-          priority
-          className="object-cover"
-          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-        />
+        <Image src={imageSrc} alt={member.name} fill className="object-cover" sizes="320px" />
         {/* Overlay gradient */}
         <div className="absolute inset-0 bg-linear-to-t from-black/80 via-transparent to-transparent" />
       </div>

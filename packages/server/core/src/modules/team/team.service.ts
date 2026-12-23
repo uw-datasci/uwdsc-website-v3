@@ -32,6 +32,15 @@ class TeamService {
   }
 
   /**
+   * Public URL for a team photo. Re-uploaded headshots keep the same storage key, so the
+   * row's update time is added to the URL to get past cached copies of the old photo.
+   */
+  private getPhotoUrl(storageKey: string, updatedAt: string | null): string {
+    const url = `${this.BUCKET_URL}/${storageKey}`;
+    return updatedAt ? `${url}?v=${new Date(updatedAt).getTime()}` : url;
+  }
+
+  /**
    * Get team grouped by subteams, formatted for the team page.
    * Subteams are ordered: Presidents first, CxC second, rest by name, Advisors last.
    * Within each subteam, VPs (`exec_positions.is_vp`) are listed first.
@@ -72,7 +81,7 @@ class TeamService {
             name: row.name,
             position: row.position_name,
             photo_url: storageKey
-              ? `${this.BUCKET_URL}/${storageKey}`
+              ? this.getPhotoUrl(storageKey, row.updated_at)
               : EXEC_TEAM_PHOTO_PLACEHOLDER,
             instagram: row.instagram ?? null,
             updated_at: row.updated_at ?? null,

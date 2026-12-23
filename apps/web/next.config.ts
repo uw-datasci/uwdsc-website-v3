@@ -5,6 +5,7 @@ const nextConfig: NextConfig = {
   transpilePackages: ["@uwdsc/ui"],
   experimental: { turbopackFileSystemCacheForBuild: true },
   images: {
+    minimumCacheTTL: 60 * 60 * 24 * 31, // 31 days
     remotePatterns: [
       {
         protocol: "https",
